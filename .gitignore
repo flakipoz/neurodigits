@@ -1,0 +1,12 @@
+# Base générée par creer_base.py (on la recrée, pas besoin de la mettre en ligne)
+*.db
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Secrets éventuels
+.env
+.streamlit/secrets.toml
