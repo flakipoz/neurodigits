@@ -13,6 +13,12 @@ X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
 
+# 2e coupe : on retire la validation du groupe d'entraînement
+X_train, X_val, y_train, y_val = train_test_split(
+    X_train, y_train, test_size=0.25, random_state=42
+)
+
 print("entraînement :", len(X_train), "images")
+print("validation :", len(X_val), "images")
 print("test :", len(X_test), "images")
 print("une image :", X_train[0].shape, "valeurs, min", X_train[0].min(), "max", X_train[0].max())

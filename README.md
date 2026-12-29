@@ -3,7 +3,7 @@
 Un réseau de neurones qui reconnaît des chiffres manuscrits (de 0 à 9), avec une base SQL qui enregistre les images et les prédictions.
 
 > Projet de Terminale NSI réalisé en binôme (décembre 2026 – février 2027).
-> 🚧 En cours : les données, la base SQLite et la maquette de l'interface sont prêtes. Le réseau de neurones est la prochaine étape.
+> 🚧 En cours : un premier réseau simple (64 → 10) reconnaît les chiffres dessinés dans l'application. Le réseau à couche cachée est la prochaine étape.
 
 ## Pourquoi ce projet
 
@@ -18,15 +18,17 @@ Le réseau prévu : 64 entrées (les pixels d'une image 8×8), une couche caché
 ## Où en est le projet
 
 - [x] Explorer les données : les 1797 images de chiffres de scikit-learn, en 8×8 pixels (`explorer.py`)
-- [x] Préparer les données : pixels ramenés entre 0 et 1, 80 % pour l'entraînement et 20 % pour le test (`donnees.py`)
-- [x] Créer la base SQLite : tables des images, des entraînements et des prédictions (`creer_base.py`)
-- [x] Maquette de l'interface avec Streamlit : pour l'instant, les résultats affichés sont inventés (`maquette.py`)
-- [ ] Fonctions Python pour lire et écrire dans la base
-- [ ] Coder le réseau de neurones et l'entraîner
-- [ ] Brancher le vrai réseau sur l'interface et enregistrer les prédictions
+- [x] Préparer les données : entraînement (1077), validation (360) et test (360) (`donnees.py`)
+- [x] Créer la base SQLite : images, entraînements et prédictions (`creer_base.py`)
+- [x] Réseau simple 64 → 10, entraîné par descente de gradient : 95,6 % sur la validation (`entrainer.py`)
+- [x] Application de dessin avec correction des erreurs et réentraînement (`application.py`, `base.py`)
+- [x] Structure de données : une pile (classe `Pile`) pour annuler le dernier trait (`pile.py`)
+- [ ] Ajouter la validation dans la base et adapter le schéma au cahier des charges
+- [ ] Réseau à couche cachée de 32 neurones (ReLU) et rétropropagation
+- [ ] Enregistrer les prédictions et les expériences dans la base
 - [ ] Statistiques SQL : erreurs par chiffre, confusions les plus fréquentes
 
-**Extensions possibles** si la version principale est terminée : dessiner son propre chiffre dans l'application, signaler une erreur pour que le réseau se réentraîne dessus, comparer plusieurs architectures.
+Les dessins faits à la main sont moins bien reconnus que les images du jeu de données.
 
 ## Contributions
 
@@ -38,7 +40,7 @@ Faire comprendre au réseau ce qui a été dessiné. Un 1 mal fait peut par exem
 
 ## Usage de l'IA
 
-Le projet est fait avec l'aide de l'IA. Je l'utilise pour avancer, mais mon objectif est de comprendre chaque ligne du code et de pouvoir l'expliquer.
+Le projet est fait avec l'aide de l'IA (Claude). Claude a écrit la plus grande partie du code actuel : `donnees.py`, `creer_base.py`, `maquette.py`, `entrainer.py`, `application.py` (dont la zone de dessin en JavaScript), `base.py`, et a guidé l'écriture de `explorer.py`, `reseau.py` et `pile.py`. Je l'utilise pour avancer, mais mon objectif est de comprendre chaque ligne du code et de pouvoir l'expliquer.
 
 ## Et après
 
@@ -49,5 +51,6 @@ Mon but, c'est de comprendre comment marche un réseau de neurones, pour ensuite
 ```
 pip install -r requirements.txt
 python creer_base.py
-streamlit run maquette.py
+python entrainer.py
+python -m streamlit run application.py
 ```
