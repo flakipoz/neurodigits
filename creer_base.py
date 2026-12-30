@@ -1,8 +1,10 @@
+# Crée (ou recrée) les tables du jeu de données, des entraînements et des prédictions.
+# La table des dessins n'est pas touchée : tes corrections sont gardées.
 import sqlite3
 
 import numpy as np
-from sklearn.datasets import load_digits
-from sklearn.model_selection import train_test_split
+
+from donnees import digits, id_train, id_val, id_test
 
 FICHIER = "neurodigits.db"
 
@@ -15,16 +17,19 @@ CREATE TABLE images (
     id        INTEGER PRIMARY KEY,
     pixels    BLOB    NOT NULL,                              -- les 64 pixels (0 à 16)
     etiquette INTEGER NOT NULL CHECK (etiquette BETWEEN 0 AND 9),
-    jeu       TEXT    NOT NULL CHECK (jeu IN ('entrainement', 'test'))
+    jeu       TEXT    NOT NULL CHECK (jeu IN ('entrainement', 'validation', 'test'))
 );
 
 CREATE TABLE entrainements (
-    id             INTEGER PRIMARY KEY,
-    date           TEXT    NOT NULL,
-    nb_neurones    INTEGER NOT NULL,
-    taux           REAL    NOT NULL,
-    epoques        INTEGER NOT NULL,
-    precision_test REAL
+    id                   INTEGER PRIMARY KEY,
+    date                 TEXT    NOT NULL,
+    nb_neurones          INTEGER NOT NULL,
+    taux                 REAL    NOT NULL,
+    epoques              INTEGER NOT NULL,
+    nb_dessins           INTEGER NOT NULL DEFAULT 0,
+    perte_finale         REAL,
+    precision_validation REAL,
+    precision_test       REAL                                -- rempli une seule fois, à la fin
 );
 
 CREATE TABLE predictions (
@@ -36,26 +41,24 @@ CREATE TABLE predictions (
 );
 """
 
-digits = load_digits()
-nb = len(digits.target)
+if __name__ == "__main__":
+    # Même découpage que dans donnees.py (on réutilise ses numéros d'images)
+    jeu = {int(i): "entrainement" for i in id_train}
+    jeu.update({int(i): "validation" for i in id_val})
+    jeu.update({int(i): "test" for i in id_test})
 
-# Même séparation que dans donnees.py (même random_state)
-indices_train, indices_test = train_test_split(range(nb), test_size=0.2, random_state=42)
-jeu = {i: "entrainement" for i in indices_train}
-jeu.update({i: "test" for i in indices_test})
+    connexion = sqlite3.connect(FICHIER)
+    connexion.executescript(SCHEMA)
 
-connexion = sqlite3.connect(FICHIER)
-connexion.executescript(SCHEMA)
+    lignes = []
+    for i in range(len(digits.target)):
+        pixels = digits.data[i].astype(np.uint8).tobytes()   # 64 octets
+        lignes.append((i, pixels, int(digits.target[i]), jeu[i]))
 
-lignes = []
-for i in range(nb):
-    pixels = digits.data[i].astype(np.uint8).tobytes()   # 64 octets
-    lignes.append((i, pixels, int(digits.target[i]), jeu[i]))
+    connexion.executemany(
+        "INSERT INTO images (id, pixels, etiquette, jeu) VALUES (?, ?, ?, ?)", lignes
+    )
+    connexion.commit()
+    connexion.close()
 
-connexion.executemany(
-    "INSERT INTO images (id, pixels, etiquette, jeu) VALUES (?, ?, ?, ?)", lignes
-)
-connexion.commit()
-connexion.close()
-
-print(nb, "images enregistrées dans", FICHIER)
+    print(len(lignes), "images enregistrées dans", FICHIER)
